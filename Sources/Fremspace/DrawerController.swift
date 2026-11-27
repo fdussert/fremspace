@@ -375,6 +375,12 @@ final class DrawerController {
         return drawerSpecs(space.display).map(\.edge)
     }
 
+    /// The drawer a window is in, if any ("Take out of the right drawer").
+    func edge(ofMember id: UInt32) -> DrawerEdge? {
+        guard isActive(), members[id] != nil, let slot = state.slot(of: id) else { return nil }
+        return DrawerEdge(rawValue: drawerEdge(ofSlotKey: slot))
+    }
+
     /// Parks a window in a drawer of its display and opens it: the drawer of `edge` (its first slot),
     /// or with no edge the drawer slot under the mouse, else the first one.
     func send(_ element: AXUIElement, edge: DrawerEdge?) {

@@ -123,6 +123,12 @@ final class WindowCommands {
         engine.drawers.send(window.element, edge: edge)
     }
 
+    /// "Take out of the left / right / top drawer": the window leaves its drawer and floats where it is.
+    func takeOutOfDrawer() {
+        guard let window = active(), engine.drawers.isMember(window.id) else { return NSSound.beep() }
+        engine.drawers.takeOut(window: window.id)
+    }
+
     /// The active window's slot, and whether it is focusable (nil: not in a slot).
     func focusable() -> Bool? {
         guard let window = active(), let held = engine.slot(of: window.id), let desktop = engine.configuredDesktop(held.space),

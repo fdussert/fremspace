@@ -9,6 +9,10 @@ release renames that section, sets the version and is tagged `vX.Y.Z` (see `docs
 
 ## Unreleased
 
+- The window menu takes a window out of its drawer ("Take out of the right drawer", with the
+  shortcut that does the same). The menu only offered to add a window to a drawer; the way out
+  was a shortcut nothing on screen named.
+
 ## 0.1.5
 
 - The Mac gets the desktops of the configuration in one step. After a change of desk (the laptop

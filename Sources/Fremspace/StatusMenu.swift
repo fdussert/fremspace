@@ -355,6 +355,15 @@ final class StatusMenu: NSObject, NSMenuDelegate {
             entry.isEnabled = manageable
             windowMenu.addItem(entry)
         }
+        // A member has the way out here too: until now only the send shortcut of its drawer
+        // took it out, and nothing on screen said so.
+        if let active, let edge = engine.drawers.edge(ofMember: active.id) {
+            let entry = NSMenuItem(title: ShortcutCatalog.menuTitle("Take out of the \(edge.rawValue) drawer", id: "drawerSend\(edge.title)",
+                                                                    custom: engine.shortcuts),
+                                   action: #selector(takeOutOfDrawer), keyEquivalent: "")
+            entry.target = self
+            windowMenu.addItem(entry)
+        }
 
         let focusable = commands.focusable()
         let focus = NSMenuItem(title: "Make focusable", action: #selector(toggleFocusable), keyEquivalent: "")
@@ -390,6 +399,8 @@ final class StatusMenu: NSObject, NSMenuDelegate {
         guard let raw = sender.representedObject as? String, let edge = DrawerEdge(rawValue: raw) else { return }
         engine.commands.addToDrawer(edge)
     }
+
+    @objc private func takeOutOfDrawer() { engine.commands.takeOutOfDrawer() }
 
     @objc private func toggleFocusable() { engine.commands.toggleFocusable() }
 
