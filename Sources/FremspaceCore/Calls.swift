@@ -34,6 +34,28 @@ public func isCallWindow(title: String, marker: CallMarker) -> Bool? {
     }
 }
 
+/// What to do with a call window some time after it was asked for full screen.
+public enum CallFullScreenStep: Equatable {
+    /// It is there: nothing more, and one the owner takes out stays out.
+    case done
+    case askAgain
+    /// Asked as often as it will be: the window stays where it is.
+    case giveUp
+}
+
+/// How long after each request the window is looked at again: the requests that follow a dropped
+/// one are spread over the ten seconds after the call started.
+public let callFullScreenChecks: [TimeInterval] = [1.5, 3, 6, 6]
+
+/// A request for full screen can be dropped (Microsoft Teams, 2026-12-01: asked once as the call
+/// started, the window stayed in its slot over the main window; the same request two minutes later
+/// was followed at once). So a request counts only once the window is seen in full screen.
+/// `asked`: the requests made so far.
+public func callFullScreenStep(isFullScreen: Bool, asked: Int) -> CallFullScreenStep {
+    if isFullScreen { return .done }
+    return asked < callFullScreenChecks.count ? .askAgain : .giveUp
+}
+
 /// The apps whose call window Fremspace knows, with the name the settings show.
 public let callApps: [(bundleID: String, name: String)] = [
     ("com.microsoft.teams2", "Microsoft Teams"),

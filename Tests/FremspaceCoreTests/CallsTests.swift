@@ -56,4 +56,15 @@ final class CallsTests: XCTestCase {
         let teamsMarker = try XCTUnwrap(callWindowMarker(bundleID: teams))
         XCTAssertNil(isCallWindow(title: "Weekly sync", marker: teamsMarker))
     }
+
+    func testARequestForFullScreenIsMadeAgainUntilTheWindowIsThere() {
+        // Seen in full screen: over, whatever was asked before.
+        XCTAssertEqual(callFullScreenStep(isFullScreen: true, asked: 1), .done)
+        XCTAssertEqual(callFullScreenStep(isFullScreen: true, asked: callFullScreenChecks.count), .done)
+        // Still in its slot after a request: the request was dropped, it is made again.
+        XCTAssertEqual(callFullScreenStep(isFullScreen: false, asked: 1), .askAgain)
+        XCTAssertEqual(callFullScreenStep(isFullScreen: false, asked: callFullScreenChecks.count - 1), .askAgain)
+        // Not for ever: a window that will not go is left alone.
+        XCTAssertEqual(callFullScreenStep(isFullScreen: false, asked: callFullScreenChecks.count), .giveUp)
+    }
 }

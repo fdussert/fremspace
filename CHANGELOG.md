@@ -12,6 +12,10 @@ release renames that section, sets the version and is tagged `vX.Y.Z` (see `docs
 - The window menu takes a window out of its drawer ("Take out of the right drawer", with the
   shortcut that does the same). The menu only offered to add a window to a drawer; the way out
   was a shortcut nothing on screen named.
+- A call window that did not go to full screen is asked again. Fremspace asked once, as the call
+  started; Microsoft Teams sometimes dropped that request, and the meeting stayed in the slot,
+  over the app's main window. The request is now repeated over the ten seconds that follow, until
+  the window is in full screen. One you take out of full screen still stays out.
 
 ## 0.1.5
 

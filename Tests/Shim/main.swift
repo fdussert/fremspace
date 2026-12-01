@@ -177,6 +177,7 @@ let suites: [(String, () -> XCTestCase, [TestMethod])] = [
         ("testAppsWithoutAKnownCallWindowNeverGoFullScreen", { ($0 as! CallsTests).testAppsWithoutAKnownCallWindowNeverGoFullScreen() }),
         ("testTheGeneralListRoundTripsAndTheSlotOptionOfOneDayMovesToIt", { try ($0 as! CallsTests).testTheGeneralListRoundTripsAndTheSlotOptionOfOneDayMovesToIt() }),
         ("testATitleTellsAZoomMeetingFromZoomsOtherWindows", { try ($0 as! CallsTests).testATitleTellsAZoomMeetingFromZoomsOtherWindows() }),
+        ("testARequestForFullScreenIsMadeAgainUntilTheWindowIsThere", { ($0 as! CallsTests).testARequestForFullScreenIsMadeAgainUntilTheWindowIsThere() }),
     ]),
     ("PaletteSourcesTests", { PaletteSourcesTests() }, [
         ("testASourceListsRowsWithWhatToDoWhenChosen", { ($0 as! PaletteSourcesTests).testASourceListsRowsWithWhatToDoWhenChosen() }),
