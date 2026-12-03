@@ -43,6 +43,14 @@ final class LoginRestorer {
         // Everything back includes the layouts whose macOS desktop is gone: they take the
         // desktops nothing uses.
         engine.adoptSpareDesktops(evenOnly: false)
+        // And the desktops in the order of the configuration: their windows are carried first, so
+        // that the pass below finds each one on the desktop of its layout.
+        engine.alignDesktopsOfEveryDisplay { [weak self] in self?.restoreWindows(configuration, foldersAfter: delay) }
+    }
+
+    private func restoreWindows(_ configuration: Configuration, foldersAfter delay: TimeInterval) {
+        // Paused or stopped while windows were carried: nothing more is moved.
+        guard engine.mayRoute, engine.activeConfigurationID == configuration.id else { return }
         DispatchQueue.main.asyncAfter(deadline: .now() + delay) { [weak self] in self?.engine.openSlotFolders() }
         engine.router.restoring(until: Date().addingTimeInterval(Self.restoreWindow))
         engine.appsAreStarting(until: Date().addingTimeInterval(Self.restoreWindow))

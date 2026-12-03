@@ -716,8 +716,9 @@ final class Engine {
 
     /// Sends every window of the desktops of `display` in `carry` (real positions) to the desktop
     /// given for it. Nothing else moves windows meanwhile; then everything is sorted again.
-    private func carryWindows(on display: DisplayIdentity, _ carry: [Int: Int]) {
-        guard !carry.isEmpty, SpaceMover.isPresent else { return }
+    /// `done`: called once they have arrived and been sorted, at once when there is none to send.
+    private func carryWindows(on display: DisplayIdentity, _ carry: [Int: Int], then done: (() -> Void)? = nil) {
+        guard !carry.isEmpty, SpaceMover.isPresent else { done?(); return }
         let managed = Spaces.managed()
         let displays = Displays.connected()
         let list = CGWindowListCopyWindowInfo([.optionAll], kCGNullWindowID) as? [[String: Any]] ?? []
@@ -731,7 +732,7 @@ final class Engine {
                   let to = carry[place.spaceIndex], let sid = Spaces.spaceID(display: display, real: to) else { continue }
             sends.append((id, sid))
         }
-        guard !sends.isEmpty else { return }
+        guard !sends.isEmpty else { done?(); return }
         Log.engine.notice("desktops of \(display.name, privacy: .public) reordered: carrying \(sends.count) windows")
         suspended = true
         var waiting = sends.count
@@ -745,6 +746,7 @@ final class Engine {
                 self.resetPlacements()
                 self.scheduleApply()
                 self.router.sortAll(reason: .reapply)
+                done?()
             }
         }
     }
@@ -1527,8 +1529,10 @@ final class Engine {
     /// Puts the configured desktops of `display` in Mission Control's order, over the macOS desktops
     /// they use: each layout takes the desktop at its tab's position and its windows are carried
     /// there. The desktops themselves do not move. False when there was nothing to do, or when it
-    /// cannot be done for sure (`alignedLinks`).
-    func alignDesktops(on display: DisplayIdentity) -> Bool {
+    /// cannot be done for sure (`alignedLinks`). `done`: called once the windows have arrived, only
+    /// when this returns true.
+    @discardableResult
+    func alignDesktops(on display: DisplayIdentity, then done: (() -> Void)? = nil) -> Bool {
         guard let configuration, let spec = displaySpec(for: display, in: configuration),
               let live = liveDesktops(Spaces.managed())[display] else { return false }
         let key = DesktopLinks.key(configuration: configuration.id, display: display)
@@ -1544,9 +1548,26 @@ final class Engine {
         }
         Log.engine.notice("desktops of \(display.name, privacy: .public) put in Mission Control's order: \(carry.count) change desktop")
         refreshDesktopMap()
-        carryWindows(on: display, carry)
+        carryWindows(on: display, carry, then: done)
         scheduleApply()
         return true
+    }
+
+    /// Puts the desktops of every connected display in the order of the configuration, one display
+    /// after the other (`alignDesktops`), then calls `done`.
+    ///
+    /// macOS does not always give the desktops back in the order it had them (owner, 2026-12-03:
+    /// after a restart of the Mac, the last three desktops of a display came back in reverse). The
+    /// layouts follow their desktops, so nothing is lost, but the desktops no longer go as the tabs
+    /// do, and only the editor said so. Putting everything back includes that.
+    func alignDesktopsOfEveryDisplay(then done: @escaping () -> Void) {
+        var left = configuration?.displays.filter { !$0.ignored }.map(\.identity) ?? []
+        func next() {
+            guard !left.isEmpty else { return done() }
+            let display = left.removeFirst()
+            if !alignDesktops(on: display, then: next) { next() }
+        }
+        next()
     }
 
     /// Removes from the Mac the unlisted desktop `uuid` of `display` (Mission Control opens); false

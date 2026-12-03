@@ -12,6 +12,11 @@ release renames that section, sets the version and is tagged `vX.Y.Z` (see `docs
 - The window menu takes a window out of its drawer ("Take out of the right drawer", with the
   shortcut that does the same). The menu only offered to add a window to a drawer; the way out
   was a shortcut nothing on screen named.
+- After a restart of the Mac, the desktops are back in the order of the configuration. macOS
+  sometimes gives the desktops of a display back in another order; each layout stayed on its own
+  desktop, so they no longer went as the tabs do, and only the editor said so. The restore at
+  login, and "Restore everything now", put each layout on the desktop at its tab's position, with
+  its windows, before sending the windows back.
 - A call window that did not go to full screen is asked again. Fremspace asked once, as the call
   started; Microsoft Teams sometimes dropped that request, and the meeting stayed in the slot,
   over the app's main window. The request is now repeated over the ten seconds that follow, until
