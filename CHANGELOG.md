@@ -9,6 +9,9 @@ release renames that section, sets the version and is tagged `vX.Y.Z` (see `docs
 
 ## Unreleased
 
+- A save panel or another small window of an app kept in a drawer stays over it. With "No
+  floating windows on layout desktops" it left for the free desktop, and the view followed it
+  there. The same for what a window opens on a desktop where a command put it.
 - The window menu takes a window out of its drawer ("Take out of the right drawer", with the
   shortcut that does the same). The menu only offered to add a window to a drawer; the way out
   was a shortcut nothing on screen named.

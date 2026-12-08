@@ -430,6 +430,7 @@ final class DesktopRouter {
             switch route(window: info, on: here, reason: .handMoved(from: from), configuration: configuration,
                          remembered: remembered, heldSlot: held, sentByCommand: sentByCommand.contains(id),
                          noFloating: engine.noFloating, floatingApps: engine.floatingApps,
+                         besideCommandSent: isBesideCommandSent(info, on: here),
                          available: engine.availableDesktops) {
             case .send(let target):
                 Log.engine.info("window \(id) \(info.bundleID, privacy: .public) moved by hand to a desktop that does not keep it (a locked slot elsewhere, or no floating); sending it to desktop \(target.index + 1) of \(target.display.name, privacy: .public)")
@@ -478,6 +479,12 @@ final class DesktopRouter {
         send(info, to: desktop, entry: matched[id], byCommand: byCommand)
     }
 
+    /// Another window of its app is on that desktop because a command put it there: what that window
+    /// opens (a save panel) stays with it (`route`).
+    private func isBesideCommandSent(_ info: WindowInfo, on here: ConfiguredDesktop) -> Bool {
+        sentByCommand.contains { $0 != info.id && lastDesktop[$0] == here && lastInfo[$0]?.pid == info.pid }
+    }
+
     /// Routes one window; true when it is being sent.
     @discardableResult
     private func decide(_ info: WindowInfo, reason: RouteReason, entry: RememberedPlacement?,
@@ -507,6 +514,7 @@ final class DesktopRouter {
                              } ?? false,
                              noFloating: engine.noFloating, floatingApps: engine.floatingApps,
                              givenASlot: reason == .reapply && givenASlot.contains(info.bundleID),
+                             besideCommandSent: here.map { isBesideCommandSent(info, on: $0) } ?? false,
                              available: engine.availableDesktops)
         guard case .send(let target) = decision else { return false }
         send(info, to: target, entry: entry, byCommand: false, follow: follow)

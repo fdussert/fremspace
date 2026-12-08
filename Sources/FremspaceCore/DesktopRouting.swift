@@ -41,6 +41,11 @@ public enum Route: Equatable {
 ///   to the first desktop where their app has a slot (a mail reminder joins the mail window), else to
 ///   a free one. Windows of an app that has a slot on the desktop stay, whatever its profile or title
 ///   rule: they are that app's own side windows;
+/// - such a window that takes no slot (a save panel, a settings window) also stays beside the window
+///   it came from where that one has no slot of a layout: on the desktops of a display whose drawer
+///   names its app (the drawer is its display's, whichever desktop it shows; owner, 2026-12-08: the
+///   save panel of an editor kept in a drawer left for the free desktop, and the view with it), and
+///   on a desktop where a command put another window of its app (`besideCommandSent`);
 /// - on ⌃⌥⌘R, a window on a free desktop whose remembered place is a slot of another desktop goes
 ///   back to it: nobody put it on the free desktop, or the free desktop would be its remembered place;
 /// - a window on a free or unconfigured desktop whose app was just given a slot (`givenASlot`: the
@@ -54,7 +59,7 @@ public func route(window: WindowInfo, on here: ConfiguredDesktop?, reason: Route
                   remembered: ConfiguredDesktop?, rememberedDeliberately: Bool = true, heldSlot: String? = nil,
                   sentByCommand: Bool,
                   onIgnoredDisplay: Bool = false, noFloating: Bool = false, floatingApps: Set<String> = [],
-                  givenASlot: Bool = false,
+                  givenASlot: Bool = false, besideCommandSent: Bool = false,
                   available: Set<ConfiguredDesktop>) -> Route {
     let floats = floatingApps.contains(window.bundleID)
     // For an app that may float, the setting is as good as off.
@@ -83,6 +88,12 @@ public func route(window: WindowInfo, on here: ConfiguredDesktop?, reason: Route
     func holdsApp(_ desktop: ConfiguredDesktop) -> Bool {
         layout(desktop)?.slots.contains { $0.rules.contains { $0.bundleID == window.bundleID } } == true
     }
+    /// A drawer of that desktop's display has a slot for the window's app.
+    func drawerHoldsApp(_ desktop: ConfiguredDesktop) -> Bool {
+        displaySpec(for: desktop.display, in: configuration)?.drawers.contains { drawer in
+            drawer.layout.slots.contains { $0.rules.contains { $0.bundleID == window.bundleID } }
+        } == true
+    }
     /// The first desktop that is there and passes `test`: of `here`'s display first, else of any.
     func firstDesktop(from here: ConfiguredDesktop, where test: (ConfiguredDesktop) -> Bool) -> ConfiguredDesktop? {
         let displays = configuration.displays.filter { $0.identity == here.display }
@@ -103,6 +114,8 @@ public func route(window: WindowInfo, on here: ConfiguredDesktop?, reason: Route
     }
     if slotless {
         guard let here, mayNotFloat(here), !holdsApp(here) else { return .stay }
+        // Beside the window it came from, which no layout holds: in a drawer, or put here by a command.
+        if drawerHoldsApp(here) || besideCommandSent { return .stay }
         // Its app has a slot elsewhere: the window belongs beside it (owner, 2026-11-12: a mail
         // reminder that opened on "Code" went to the free desktop).
         if let home = firstDesktop(from: here, where: holdsApp) { return send(home) }

@@ -128,6 +128,7 @@ let suites: [(String, () -> XCTestCase, [TestMethod])] = [
     ("DesktopRoutingTests", { DesktopRoutingTests() }, [
         ("testWindowThatNoLongerMatchesItsSlotLeaves", { ($0 as! DesktopRoutingTests).testWindowThatNoLongerMatchesItsSlotLeaves() }),
         ("testFixedSizeWindowOfAnAppWithASlotGoesToThatAppsDesktop", { ($0 as! DesktopRoutingTests).testFixedSizeWindowOfAnAppWithASlotGoesToThatAppsDesktop() }),
+        ("testAWindowThatTakesNoSlotStaysBesideTheWindowItCameFrom", { ($0 as! DesktopRoutingTests).testAWindowThatTakesNoSlotStaysBesideTheWindowItCameFrom() }),
         ("testWindowOnAnIgnoredDisplayGoesToItsDesktop", { ($0 as! DesktopRoutingTests).testWindowOnAnIgnoredDisplayGoesToItsDesktop() }),
         ("testSlackAppearingOnMailGoesToSlack", { ($0 as! DesktopRoutingTests).testSlackAppearingOnMailGoesToSlack() }),
         ("testWithoutASlotAWindowLeavesALayoutDesktopForAFreeOne", { ($0 as! DesktopRoutingTests).testWithoutASlotAWindowLeavesALayoutDesktopForAFreeOne() }),

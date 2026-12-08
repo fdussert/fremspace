@@ -152,6 +152,41 @@ final class DesktopRoutingTests: XCTestCase {
         XCTAssertEqual(cleaned.floatingApps, [finder, "com.apple.Notes"])
     }
 
+    func testAWindowThatTakesNoSlotStaysBesideTheWindowItCameFrom() {
+        // An editor kept in a drawer of the left display: its save panel (fixed size) opens over it,
+        // on whichever desktop the display shows.
+        let editor = "com.example.editor"
+        var desk = configuration
+        desk.displays[1].drawers = [DrawerSpec(edge: .right, size: 0.3, layout: DrawerLayout(slots: [
+            DrawerSlot(id: "top", rect: UnitRect(x: 0, y: 0, w: 1, h: 1), rules: [Rule(bundleID: editor)]),
+        ]))]
+        var panel = window(editor)
+        panel.isFixedSize = true
+        func route(_ window: WindowInfo, on here: ConfiguredDesktop, in configuration: Configuration,
+                   beside: Bool = false) -> Route {
+            FremspaceCore.route(window: window, on: here, reason: .appeared, configuration: configuration,
+                                remembered: nil, sentByCommand: false, noFloating: true,
+                                besideCommandSent: beside, available: all)
+        }
+        XCTAssertEqual(route(panel, on: d(left, 0), in: desk), .stay)
+        XCTAssertEqual(route(panel, on: d(left, 1), in: desk), .stay)
+        // The drawer is its display's: on another display the panel is not beside it.
+        XCTAssertEqual(route(panel, on: d(builtIn, 1), in: desk), .send(d(left, 2)))
+        // Without the drawer, as before.
+        XCTAssertEqual(route(panel, on: d(left, 0), in: configuration), .send(d(left, 2)))
+        // A window a command put on "Code": what it opens stays with it, even when its app has a
+        // slot on another desktop.
+        var reminder = window(mail)
+        reminder.isFixedSize = true
+        XCTAssertEqual(route(reminder, on: d(left, 0), in: configuration, beside: true), .stay)
+        XCTAssertEqual(route(reminder, on: d(left, 0), in: configuration), .send(d(builtIn, 2)))
+        var calculator = window("com.apple.calculator")
+        calculator.isFixedSize = true
+        XCTAssertEqual(route(calculator, on: d(left, 0), in: configuration, beside: true), .stay)
+        // A window that takes a slot is not held by that: it goes to its slot.
+        XCTAssertEqual(route(window(mail), on: d(left, 0), in: configuration, beside: true), .send(d(builtIn, 2)))
+    }
+
     func testFixedSizeWindowOfAnAppWithASlotGoesToThatAppsDesktop() {
         // A mail reminder opens on the desktop in front, "Code": it belongs with Mail, not on the free desktop.
         var reminder = window(mail)
