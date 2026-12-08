@@ -9,6 +9,8 @@ release renames that section, sets the version and is tagged `vX.Y.Z` (see `docs
 
 ## Unreleased
 
+## 0.1.6
+
 - A save panel or another small window of an app kept in a drawer stays over it. With "No
   floating windows on layout desktops" it left for the free desktop, and the view followed it
   there. The same for what a window opens on a desktop where a command put it.
