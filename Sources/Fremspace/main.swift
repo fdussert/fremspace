@@ -30,6 +30,25 @@ if let flag = arguments.firstIndex(of: "--send") {
     RunLoop.main.run()
 }
 
+// `Fremspace --carry <window id> <space id>`: the same with `WindowCarrier` (debug).
+if let flag = arguments.firstIndex(of: "--carry") {
+    guard flag + 2 < arguments.count, let id = UInt32(arguments[flag + 1]), let sid = UInt64(arguments[flag + 2]) else {
+        FileHandle.standardError.write(Data("usage: Fremspace --carry <window id> <space id>\n".utf8))
+        exit(2)
+    }
+    let started = Date()
+    var result = false
+    WindowCarrier.onRunning = { running in
+        guard !running else { return }
+        print(String(format: "carried: %@ in %.2fs, now: %@", result ? "yes" : "no", Date().timeIntervalSince(started),
+                     "\(Spaces.spaceIDs(ofWindow: id))"))
+        exit(result ? 0 : 1)
+    }
+    NSApplication.shared.setActivationPolicy(.accessory)
+    DispatchQueue.main.async { WindowCarrier.carry(id, toSpace: sid) { result = $0 } }
+    NSApplication.shared.run()
+}
+
 let app = NSApplication.shared
 let delegate = AppDelegate()
 app.delegate = delegate

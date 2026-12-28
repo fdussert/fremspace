@@ -94,6 +94,8 @@ final class Engine {
     private var ambiguous: DisplayIdentity?
     /// True while Fremspace drives Mission Control (adding desktops): nothing is placed or restored.
     private var suspended = false
+    /// Displays go from desktop to desktop with a window (`WindowCarrier`): nothing else is moved.
+    private var carrying = false
 
     /// A window Fremspace put in a slot.
     private struct Placement {
@@ -583,7 +585,7 @@ final class Engine {
     var activeConfigurationID: UUID? { configuration?.id }
 
     /// Windows may be sent to other desktops now.
-    var mayRoute: Bool { isRunning && !paused && !suspended && !displaysSettling }
+    var mayRoute: Bool { isRunning && !paused && !suspended && !carrying && !displaysSettling }
 
     /// The real desktop of a configured desktop, when it is there.
     func realSpace(_ desktop: ConfiguredDesktop) -> SpaceKey? {
@@ -754,6 +756,14 @@ final class Engine {
     /// The router recognised windows: a pass records those that stay.
     func scheduleApplyFromRouter() {
         scheduleApply()
+    }
+
+    private func carryingChanged(_ now: Bool) {
+        carrying = now
+        guard !now else { return }
+        // What happened meanwhile is looked at once.
+        handle(.spaceChanged)
+        router.carryEnded()
     }
 
     func recordSend(success: Bool) {
@@ -995,6 +1005,7 @@ final class Engine {
         // A timeout on the system-wide element is the default for every AX call, window elements
         // included (a timeout set on an app element covers only that element).
         AXUIElementSetMessagingTimeout(AXUIElementCreateSystemWide(), AXWindows.messagingTimeout)
+        WindowCarrier.onRunning = { [weak self] in self?.carryingChanged($0) }
         if !missingCalls.isEmpty {
             Log.engine.error("private calls missing on this macOS: \(self.missingCalls.map(\.rawValue).joined(separator: ", "), privacy: .public)")
         }
@@ -1821,6 +1832,13 @@ final class Engine {
             default: return
             }
         }
+        // The same while windows are carried: the desktops shown on the way are not the owner's.
+        if carrying {
+            switch event {
+            case .destroyed, .appTerminated: break
+            default: return
+            }
+        }
         switch event {
         case .spaceChanged:
             refreshDesktopMap()
@@ -1915,7 +1933,7 @@ final class Engine {
     /// `force`: also put back windows of unlocked slots, which are otherwise placed only once and
     /// then left where the user puts them. `only`: limit the pass to one Space (Focus toggles).
     private func apply(force: Bool, only: SpaceKey? = nil) {
-        guard !suspended, !displaysSettling else { return }
+        guard !suspended, !carrying, !displaysSettling else { return }
         guard AXIsProcessTrusted() else {
             // Revoked while running: say so (the menu showed "Running") and resume when granted.
             refreshStatus()
@@ -2335,7 +2353,7 @@ final class Engine {
     // MARK: - Lock
 
     private func frameChanged(_ id: UInt32) {
-        guard !paused, !suspended, isRunning, !drawers.isMember(id), let placement = placements[id], placement.locked, !lockGuard.isReleased(id),
+        guard !paused, !suspended, !carrying, isRunning, !drawers.isMember(id), let placement = placements[id], placement.locked, !lockGuard.isReleased(id),
               !cannotFit.contains(id) else { return }
         if let at = ownMoves[id], Date().timeIntervalSince(at) < Self.ownMoveWindow { return }
         evaluate(id, mouseDown: NSEvent.pressedMouseButtons & 1 != 0)

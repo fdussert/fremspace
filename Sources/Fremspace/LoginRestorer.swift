@@ -28,7 +28,7 @@ final class LoginRestorer {
             Log.engine.notice("first start in this login session: restoring every window")
             // The Finder shows its own windows again after a login: it is given the time to, so
             // that a folder it is about to show is not opened a second time.
-            restoreNow(foldersAfter: 20)
+            restoreNow(foldersAfter: 20, asked: false)
         } else {
             // The displays may have changed while Fremspace was not running: as when it sees them change.
             engine.adoptSpareDesktops(evenOnly: true)
@@ -38,23 +38,24 @@ final class LoginRestorer {
 
     /// Puts every window back where it was remembered and launches the missing apps.
     /// `foldersAfter`: how long before the folders the slots ask for are opened.
-    func restoreNow(foldersAfter delay: TimeInterval = 1) {
+    /// `asked`: the owner chose it, and sees displays change desktop where that is the only way.
+    func restoreNow(foldersAfter delay: TimeInterval = 1, asked: Bool = true) {
         guard engine.mayRoute, let configuration = engine.activeConfiguration else { return }
         // Everything back includes the layouts whose macOS desktop is gone: they take the
         // desktops nothing uses.
         engine.adoptSpareDesktops(evenOnly: false)
         // And the desktops in the order of the configuration: their windows are carried first, so
         // that the pass below finds each one on the desktop of its layout.
-        engine.alignDesktopsOfEveryDisplay { [weak self] in self?.restoreWindows(configuration, foldersAfter: delay) }
+        engine.alignDesktopsOfEveryDisplay { [weak self] in self?.restoreWindows(configuration, foldersAfter: delay, asked: asked) }
     }
 
-    private func restoreWindows(_ configuration: Configuration, foldersAfter delay: TimeInterval) {
+    private func restoreWindows(_ configuration: Configuration, foldersAfter delay: TimeInterval, asked: Bool) {
         // Paused or stopped while windows were carried: nothing more is moved.
         guard engine.mayRoute, engine.activeConfigurationID == configuration.id else { return }
         DispatchQueue.main.asyncAfter(deadline: .now() + delay) { [weak self] in self?.engine.openSlotFolders() }
         engine.router.restoring(until: Date().addingTimeInterval(Self.restoreWindow))
         engine.appsAreStarting(until: Date().addingTimeInterval(Self.restoreWindow))
-        engine.router.sortAll(reason: .login)
+        engine.router.sortAll(reason: .login, mayCarry: asked)
         let running = Set(NSWorkspace.shared.runningApplications.compactMap(\.bundleIdentifier))
         launched = appsToLaunch(configuration: configuration, running: running)
         didNotStart = []

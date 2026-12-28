@@ -15,10 +15,11 @@ final class PrivateCallTests: XCTestCase {
     }
 
     func testWithoutAnotherCallFremspaceStillRunsAndDoesLess() {
-        XCTAssertNil(missingCallsReason([.processForPID, .dockNotification, .keyboardClient, .keyboardCopyProperty,
+        XCTAssertNil(missingCallsReason([.processForPID, .dockNotification, .dockDrag, .keyboardClient, .keyboardCopyProperty,
                                          .keyboardSetProperty]))
         XCTAssertEqual(PrivateCall.processForPID.loss, .oneWindowForward)
         XCTAssertEqual(PrivateCall.dockNotification.loss, .addingDesktops)
+        XCTAssertEqual(PrivateCall.dockDrag.loss, .carryingOneWindow)
         XCTAssertEqual(Set(PrivateCall.allCases.filter { $0.loss == .hyperKey }),
                        [.keyboardClient, .keyboardCopyProperty, .keyboardSetProperty])
     }
@@ -36,6 +37,9 @@ final class PrivateCallTests: XCTestCase {
         facts = AttentionFacts()
         facts.missingCalls = [.keyboardSetProperty, .dockNotification]
         XCTAssertEqual(attentionItems(facts).map(\.id), ["calls.addingDesktops"])
+        facts.missingCalls = [.dockDrag]
+        XCTAssertEqual(attentionItems(facts).map(\.id), ["calls.carryingOneWindow"])
+        facts.missingCalls = [.keyboardSetProperty, .dockNotification]
         facts.config.hyperKey = true
         items = attentionItems(facts)
         XCTAssertEqual(items.map(\.id), ["calls.hyperKey", "calls.addingDesktops"])

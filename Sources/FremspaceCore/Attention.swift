@@ -206,6 +206,10 @@ public func attentionItems(_ facts: AttentionFacts) -> [AttentionItem] {
         add("calls.addingDesktops", .note, "Fremspace cannot add desktops on this macOS",
             "It no longer has what opens Mission Control (\(names(.addingDesktops))). Add them there yourself: the + at the top right of each display.")
     }
+    if lost.contains(.carryingOneWindow) {
+        add("calls.carryingOneWindow", .note, "One window of several may not go to another desktop",
+            "macOS no longer has what carries a window alone (\(names(.carryingOneWindow))). From macOS 27.3, drag it in Mission Control when its app has windows on other desktops.")
+    }
     if facts.waitingDrawerWindows > 0 {
         let count = facts.waitingDrawerWindows
         add("drawerWaiting", .note, count == 1 ? "A drawer window is not back yet" : "\(count) drawer windows are not back yet",

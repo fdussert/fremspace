@@ -55,6 +55,13 @@ final class DesktopRouter {
         restoringUntil = date
     }
 
+    private var mayCarryNow = false
+
+    /// Windows that appeared while others were carried were not looked at.
+    func carryEnded() {
+        if isRestoring { sortAll(reason: .login) }
+    }
+
     private var isRestoring: Bool { restoringUntil.map { Date() < $0 } ?? false }
 
     /// Windows compared with the remembered windows of their app: only those are recorded where they
@@ -307,7 +314,10 @@ final class DesktopRouter {
 
     /// Every window of the apps with a slot or a remembered place, on every desktop: startup,
     /// ⌃⌥⌘R and login.
-    func sortAll(reason: RouteReason) {
+    /// `mayCarry`: a window macOS does not move alone is carried, which the owner sees (`WindowCarrier`).
+    func sortAll(reason: RouteReason, mayCarry: Bool = false) {
+        mayCarryNow = mayCarry
+        defer { mayCarryNow = false }
         guard engine.mayRoute, let configuration = engine.activeConfiguration else { return }
         let started = Date()
         var apps = Set(configuration.displays.flatMap { $0.spaces.flatMap { $0.layout?.slots.flatMap { $0.rules.map(\.bundleID) } ?? [] } })
@@ -544,7 +554,8 @@ final class DesktopRouter {
                               crossDisplay: from?.display != target.display)
         inFlight.insert(id)
         let started = Date()
-        SpaceMover.send(id, toSpace: sid) { [weak self] arrived in
+        let mayCarry = byCommand || mayCarryNow
+        let landed: (Bool) -> Void = { [weak self] arrived in
             guard let self else { return }
             self.inFlight.remove(id)
             // A window that closed on the way (a splash screen) says nothing about the mover.
@@ -553,7 +564,7 @@ final class DesktopRouter {
             guard arrived else {
                 Log.engine.error("window \(id) \(info.bundleID, privacy: .public) could not be sent to desktop \(target.index + 1) of \(target.display.name, privacy: .public)")
                 if byCommand, SpaceMover.heldBack.contains(id) {
-                    self.engine.commands.notify("This macOS moves an app's windows together, and another window of this app would have left its desktop. Drag it in Mission Control.")
+                    self.engine.commands.notify("macOS did not let this window go alone to the other desktop. Drag it there in Mission Control.")
                 }
                 return
             }
@@ -570,6 +581,10 @@ final class DesktopRouter {
                 self.windows.focus(follow, pid: info.pid)
                 Log.engine.info("window \(id) \(info.bundleID, privacy: .public): its desktop is shown (the owner just opened it)")
             }
+        }
+        SpaceMover.send(id, toSpace: sid) { arrived in
+            guard !arrived, mayCarry, SpaceMover.heldBack.contains(id), WindowCarrier.isPresent else { return landed(arrived) }
+            WindowCarrier.carry(id, toSpace: sid, completion: landed)
         }
     }
 

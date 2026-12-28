@@ -89,13 +89,14 @@ enum SpaceMover {
 
     private static func sendWithApp(_ id: UInt32, _ sid: UInt64, every interval: TimeInterval,
                                     _ completion: @escaping (Bool) -> Void) {
-        guard let pid = owner(of: id) else { return completion(false) }
-        if pid == getpid() {
+        // Asked of AppKit: the window list does not have a window made a moment ago.
+        if NSApp?.window(withWindowNumber: Int(id)) != nil {
             // Its own windows still go one by one. The call answers an error and moves them.
             guard let connection = Spaces.connection, let moveOwnWindows else { return completion(false) }
             _ = moveOwnWindows(connection, [NSNumber(value: id)] as CFArray, sid)
             return poll(id, sid, every: interval, until: Date().addingTimeInterval(wait), completion)
         }
+        guard let pid = owner(of: id) else { return completion(false) }
         asked[id] = sid
         attempt(id, sid, pid, every: interval, until: Date().addingTimeInterval(appWait), tried: false, completion)
     }

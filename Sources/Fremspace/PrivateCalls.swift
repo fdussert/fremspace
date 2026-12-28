@@ -12,6 +12,7 @@ enum PrivateCalls {
     typealias WindowOfElement = @convention(c) (AXUIElement, UnsafeMutablePointer<CGWindowID>) -> AXError
     typealias ProcessForPID = @convention(c) (pid_t, UnsafeMutablePointer<ProcessSerialNumber>) -> OSStatus
     typealias DockNotification = @convention(c) (CFString, Int32) -> Int32
+    typealias DockDrag = @convention(c) (Int32, UInt32) -> Void
     typealias KeyboardClient = @convention(c) (CFAllocator?) -> Unmanaged<AnyObject>?
     typealias KeyboardCopyProperty = @convention(c) (AnyObject, CFString) -> Unmanaged<AnyObject>?
     typealias KeyboardSetProperty = @convention(c) (AnyObject, CFString, AnyObject) -> DarwinBoolean
@@ -22,6 +23,7 @@ enum PrivateCalls {
     static let windowOfElement = find(.windowOfElement, as: WindowOfElement.self)
     static let processForPID = find(.processForPID, as: ProcessForPID.self)
     static let dockNotification = find(.dockNotification, as: DockNotification.self)
+    static let dockDrag = find(.dockDrag, as: DockDrag.self)
     static let keyboardClient = find(.keyboardClient, as: KeyboardClient.self)
     static let keyboardCopyProperty = find(.keyboardCopyProperty, as: KeyboardCopyProperty.self)
     static let keyboardSetProperty = find(.keyboardSetProperty, as: KeyboardSetProperty.self)

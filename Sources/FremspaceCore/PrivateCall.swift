@@ -12,6 +12,7 @@ public enum PrivateCall: String, CaseIterable {
     case windowOfElement = "_AXUIElementGetWindow"
     case processForPID = "GetProcessForPID"
     case dockNotification = "CoreDockSendNotification"
+    case dockDrag = "CoreDockSendDragWindowMessage"
     case keyboardClient = "IOHIDEventSystemClientCreateSimpleClient"
     case keyboardCopyProperty = "IOHIDEventSystemClientCopyProperty"
     case keyboardSetProperty = "IOHIDEventSystemClientSetProperty"
@@ -22,6 +23,7 @@ public enum PrivateCall: String, CaseIterable {
         case .mainConnection, .managedDisplaySpaces, .spacesForWindows, .windowOfElement: return .placing
         case .processForPID: return .oneWindowForward
         case .dockNotification: return .addingDesktops
+        case .dockDrag: return .carryingOneWindow
         case .keyboardClient, .keyboardCopyProperty, .keyboardSetProperty: return .hyperKey
         }
     }
@@ -34,6 +36,8 @@ public enum PrivateCallLoss: CaseIterable {
     case oneWindowForward
     /// Mission Control cannot be opened to add desktops.
     case addingDesktops
+    /// Where macOS moves only whole apps, one window of several cannot be sent to another desktop.
+    case carryingOneWindow
     /// Caps Lock cannot be made the Hyper key.
     case hyperKey
 }

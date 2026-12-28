@@ -172,6 +172,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             let source = DispatchSource.makeSignalSource(signal: number, queue: .main)
             source.setEventHandler { [weak self] in
                 self?.hyper.stop()
+                WindowCarrier.release()
                 self?.engine.drawers.restoreAll()
                 self?.engine.saveStateNow()
                 exit(0)
@@ -223,6 +224,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     func applicationWillTerminate(_ notification: Notification) {
         hyper.stop()
+        WindowCarrier.release()
         engine.drawers.restoreAll()
         engine.saveStateNow()
     }
