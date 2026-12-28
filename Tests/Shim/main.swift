@@ -125,6 +125,11 @@ let suites: [(String, () -> XCTestCase, [TestMethod])] = [
         ("testReleaseNotesBecomeLittleHTML", { ($0 as! AppcastTests).testReleaseNotesBecomeLittleHTML() }),
         ("testAppcastCarriesTheVersionTheArchiveAndItsSignature", { ($0 as! AppcastTests).testAppcastCarriesTheVersionTheArchiveAndItsSignature() }),
     ]),
+    ("WholeAppMoveTests", { WholeAppMoveTests() }, [
+        ("testAnAppMovesWhenNoOtherWindowIsCarriedAlong", { ($0 as! WholeAppMoveTests).testAnAppMovesWhenNoOtherWindowIsCarriedAlong() }),
+        ("testAnAppWithAWindowThatStaysElsewhereDoesNotMove", { ($0 as! WholeAppMoveTests).testAnAppWithAWindowThatStaysElsewhereDoesNotMove() }),
+        ("testWindowsNobodySeesDoNotHoldAnAppBack", { ($0 as! WholeAppMoveTests).testWindowsNobodySeesDoNotHoldAnAppBack() }),
+    ]),
     ("DesktopRoutingTests", { DesktopRoutingTests() }, [
         ("testWindowThatNoLongerMatchesItsSlotLeaves", { ($0 as! DesktopRoutingTests).testWindowThatNoLongerMatchesItsSlotLeaves() }),
         ("testFixedSizeWindowOfAnAppWithASlotGoesToThatAppsDesktop", { ($0 as! DesktopRoutingTests).testFixedSizeWindowOfAnAppWithASlotGoesToThatAppsDesktop() }),

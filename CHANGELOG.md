@@ -9,6 +9,13 @@ release renames that section, sets the version and is tagged `vX.Y.Z` (see `docs
 
 ## Unreleased
 
+- Windows go to their desktop again on macOS 27.3. That version of macOS refuses to move a single
+  window of another app, for every window manager: after a restart windows stayed where they had
+  opened, and drawers no longer followed their display. Fremspace now moves the app as a whole, when
+  no other window of it would leave its desktop. An app with windows on several desktops (a browser)
+  stays where it is: drag its window in Mission Control. So does an app you assigned to a desktop
+  in the Dock.
+
 ## 0.1.6
 
 - A save panel or another small window of an app kept in a drawer stays over it. With "No

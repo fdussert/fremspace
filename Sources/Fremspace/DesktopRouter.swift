@@ -548,9 +548,13 @@ final class DesktopRouter {
             guard let self else { return }
             self.inFlight.remove(id)
             // A window that closed on the way (a splash screen) says nothing about the mover.
-            if arrived || !Spaces.spaceIDs(ofWindow: id).isEmpty { self.engine.recordSend(success: arrived) }
+            // Neither does one that was not tried.
+            if arrived || (!SpaceMover.heldBack.contains(id) && !Spaces.spaceIDs(ofWindow: id).isEmpty) { self.engine.recordSend(success: arrived) }
             guard arrived else {
                 Log.engine.error("window \(id) \(info.bundleID, privacy: .public) could not be sent to desktop \(target.index + 1) of \(target.display.name, privacy: .public)")
+                if byCommand, SpaceMover.heldBack.contains(id) {
+                    self.engine.commands.notify("This macOS moves an app's windows together, and another window of this app would have left its desktop. Drag it in Mission Control.")
+                }
                 return
             }
             Log.engine.info("window \(id) \(info.bundleID, privacy: .public) sent to desktop \(target.index + 1) of \(target.display.name, privacy: .public) in \(Int(Date().timeIntervalSince(started) * 1000)) ms")
