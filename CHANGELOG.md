@@ -9,6 +9,8 @@ release renames that section, sets the version and is tagged `vX.Y.Z` (see `docs
 
 ## Unreleased
 
+## 0.1.7
+
 - Windows go to their desktop again on macOS 27.3. That version of macOS refuses to move a single
   window of another app, for every window manager: after a restart windows stayed where they had
   opened, and drawers no longer followed their display. Fremspace now moves the app as a whole, when
